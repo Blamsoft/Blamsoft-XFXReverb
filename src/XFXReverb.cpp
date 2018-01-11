@@ -13,8 +13,8 @@ void init(rack::Plugin *p) {
 #ifdef VERSION
 	p->version = TOSTRING(VERSION);
 #endif
-	p->website = "https://www.blamsoft.com/vcv-rack/xfx-reverb";
-	p->manual = "https://github.com/blamsoft/Blamsoft-XFXReverb";
+	p->website = "http://blamsoft.com/vcv-rack/xfx-reverb/";
+	p->manual = "http://blamsoft.com/wp-content/uploads/2018/01/XFXReverbUserManual.pdf";
 
 	// For each module, specify the ModuleWidget subclass, manufacturer slug (for saving in patches), manufacturer human-readable name, module slug, and module name
 	p->addModel(createModel<XFXReverbModuleWidget>("Blamsoft", "Blamsoft-XFXReverb", "XFX Reverb", EFFECT_TAG));
