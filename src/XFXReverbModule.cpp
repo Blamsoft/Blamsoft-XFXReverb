@@ -188,8 +188,8 @@ XFXReverbModuleWidget::XFXReverbModuleWidget() {
 
 	addParam(createParam<XFXReverbSwitch>(Vec(170.8 - 6.065, 37.4), module, XFXReverbModule::ENABLE_PARAM, 0.0, 1.0, 1.0));
 
-	addParam(createParam<XFXReverbMediumKnob>(Vec(60.0 - 39.74/2, 88.4 - 39.74/2), module, XFXReverbModule::MID_TIME_PARAM, 0.0, 1.0, 0.5));
-	addParam(createParam<XFXReverbMediumKnob>(Vec(60.0 - 39.74/2, 141.8 - 39.74/2), module, XFXReverbModule::LOW_TIME_PARAM, 0.0, 1.0, 0.5));
+	addParam(createParam<XFXReverbMediumKnob>(Vec(60.0 - 39.74/2, 88.4 - 39.74/2), module, XFXReverbModule::MID_TIME_PARAM, 0.0, 1.0, 0.4));
+	addParam(createParam<XFXReverbMediumKnob>(Vec(60.0 - 39.74/2, 141.8 - 39.74/2), module, XFXReverbModule::LOW_TIME_PARAM, 0.0, 1.0, 0.4));
 
 	addParam(createParam<XFXReverbSmallKnob>(Vec(60.0 - 33.44/2, 198.5 - 33.44/2), module, XFXReverbModule::DAMPING_PARAM, 0.0, 1.0, 0.5));
 	addParam(createParam<XFXReverbSmallKnob>(Vec(60.0 - 33.44/2, 265.7 - 33.44/2), module, XFXReverbModule::DELAY_PARAM, 0.0, 1.0, 0.25));
@@ -198,7 +198,7 @@ XFXReverbModuleWidget::XFXReverbModuleWidget() {
 	addParam(createParam<XFXReverbSmallKnob>(Vec(172.1 - 33.44/2, 198.5 - 33.44/2), module, XFXReverbModule::MOD_RATE_PARAM, 0.0, 1.0, 0.5));
 	addParam(createParam<XFXReverbSmallKnob>(Vec(172.1 - 33.44/2, 265.7 - 33.44/2), module, XFXReverbModule::MOD_AMOUNT_PARAM, 0.0, 1.0, 0.25));
 
-	addParam(createParam<XFXReverbLargeKnob>(Vec(115.0 - 50.14/2, 224.6 - 50.14/2), module, XFXReverbModule::MIX_PARAM, 0.0, 1.0, 0.5));
+	addParam(createParam<XFXReverbLargeKnob>(Vec(115.0 - 50.14/2, 224.6 - 50.14/2), module, XFXReverbModule::MIX_PARAM, 0.0, 1.0, 0.25));
 
 	addInput(createInput<XFXReverbPort>(Vec(24.8 - 11.635, 88.4 - 10.08), module, XFXReverbModule::MID_TIME_INPUT));
 	addInput(createInput<XFXReverbPort>(Vec(24.8 - 11.635, 141.8 - 10.08), module, XFXReverbModule::LOW_TIME_INPUT));
