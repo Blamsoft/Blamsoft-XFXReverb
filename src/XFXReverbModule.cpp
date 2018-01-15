@@ -186,7 +186,7 @@ XFXReverbModuleWidget::XFXReverbModuleWidget() {
 	addChild(createScrew<ScrewSilver>(Vec(RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
 	addChild(createScrew<ScrewSilver>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
 
-	addParam(createParam<XFXReverbSwitch>(Vec(170.8 - 6.065, 37.4), module, XFXReverbModule::ENABLE_PARAM, 0.0, 1.0, 1.0));
+	addParam(createParam<XFXReverbSwitch>(Vec(170.8 - 13.34/2, 48), module, XFXReverbModule::ENABLE_PARAM, 0.0, 1.0, 1.0));
 
 	addParam(createParam<XFXReverbMediumKnob>(Vec(60.0 - 39.74/2, 88.4 - 39.74/2), module, XFXReverbModule::MID_TIME_PARAM, 0.0, 1.0, 0.4));
 	addParam(createParam<XFXReverbMediumKnob>(Vec(60.0 - 39.74/2, 141.8 - 39.74/2), module, XFXReverbModule::LOW_TIME_PARAM, 0.0, 1.0, 0.4));
