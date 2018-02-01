@@ -1,5 +1,5 @@
 SLUG = Blamsoft-XFXReverb
-VERSION = 0.5.2
+VERSION = 0.5.3
 
 # FLAGS will be passed to both the C and C++ compiler
 FLAGS += -fno-strict-aliasing

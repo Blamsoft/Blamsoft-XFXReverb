@@ -17,7 +17,7 @@ void init(rack::Plugin *p) {
 	p->manual = "http://blamsoft.com/wp-content/uploads/2018/01/XFXReverbUserManual.pdf";
 
 	// For each module, specify the ModuleWidget subclass, manufacturer slug (for saving in patches), manufacturer human-readable name, module slug, and module name
-	p->addModel(createModel<XFXReverbModuleWidget>("Blamsoft", "Blamsoft-XFXReverb", "XFX Reverb", EFFECT_TAG));
+	p->addModel(createModel<XFXReverbModuleWidget>("Blamsoft", "Blamsoft-XFXReverb", "XFX Reverb", EFFECT_TAG, REVERB_TAG));
 
 	// Any other plugin initialization may go here.
 	// As an alternative, consider lazy-loading assets and lookup tables when your module is created to reduce startup times of Rack.
