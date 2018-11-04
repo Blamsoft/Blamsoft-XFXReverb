@@ -1,3 +1,4 @@
+RACK_DIR = ../..
 SLUG = Blamsoft-XFXReverb
 VERSION = 0.6.0
 
