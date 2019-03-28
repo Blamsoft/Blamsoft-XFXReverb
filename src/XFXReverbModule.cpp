@@ -7,6 +7,16 @@
 #include "resample.h"
 #include "reverb.h"
 
+struct EnableParamQuantity : ParamQuantity {
+	std::string getDisplayValueString() override {
+		if (!module) return ui::Quantity::getDisplayValueString();
+		float v = getDisplayValue();
+		if (v == 0.f) return string::f("Off");
+		if (v == 1.f) return string::f("On");
+		return string::f("getDisplayValueString() error");
+	}
+};
+
 struct LowTimeParamQuantity : ParamQuantity {
 	float getDisplayValue() override {
 		if (!module) return ui::Quantity::getDisplayValue();
@@ -86,7 +96,7 @@ struct XFXReverbModule : Module {
 		config(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS);
 
 		// min, max, default, name, units, base, mult, offset
-		params[ENABLE_PARAM].config(0.f, 1.f, 1.f, "Enable");
+		params[ENABLE_PARAM].config<EnableParamQuantity>(0.f, 1.f, 1.f, "Enable");
 		params[LOW_TIME_PARAM].config<LowTimeParamQuantity>(0.f, 1.f, 0.4f, "Low Time", "s", 2.f, 0.5f, 0.f);
 		params[MID_TIME_PARAM].config<MidTimeParamQuantity>(0.f, 1.f, 0.4f, "Mid Time", "s", 2.f, 0.5f, 0.f);
 		params[DAMPING_PARAM].config<DampingParamQuantity>(0.f, 1.f, 0.5f, "Damping", "kHz", 10.f, 1.5f, 0.f);
