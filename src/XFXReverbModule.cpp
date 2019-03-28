@@ -7,6 +7,41 @@
 #include "resample.h"
 #include "reverb.h"
 
+struct LowTimeParamQuantity : ParamQuantity {
+	float getDisplayValue() override {
+		if (!module) return ui::Quantity::getDisplayValue();
+		return 0.5f*powf(2, 6*getSmoothValue());
+	}
+};
+
+struct MidTimeParamQuantity : ParamQuantity {
+	float getDisplayValue() override {
+		if (!module) return ui::Quantity::getDisplayValue();
+		return 0.5f*powf(2, 6*getSmoothValue());
+	}
+};
+
+struct CrossoverParamQuantity : ParamQuantity {
+	float getDisplayValue() override {
+		if (!module) return ui::Quantity::getDisplayValue();
+		return 50.f*powf(10, 0 + 1.301029995663981f*getSmoothValue());
+	}
+};
+
+struct DampingParamQuantity : ParamQuantity {
+	float getDisplayValue() override {
+		if (!module) return ui::Quantity::getDisplayValue();
+		return 1.5f*powf(10, 0 + 1.166331421766525f*getSmoothValue());
+	}
+};
+
+struct ModRateParamQuantity : ParamQuantity {
+	float getDisplayValue() override {
+		if (!module) return ui::Quantity::getDisplayValue();
+		return 5.f*powf(10, -1 + 1.602059991327963f*getSmoothValue());
+	}
+};
+
 struct XFXReverbModule : Module {
 	enum ParamIds {
 		ENABLE_PARAM,
@@ -47,7 +82,20 @@ struct XFXReverbModule : Module {
 	circular_buffer_t *out_samples;
 	resample_t *resampler;
 
-	XFXReverbModule() : Module(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS) {
+	XFXReverbModule() {
+		config(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS);
+
+		// min, max, default, name, units, base, mult, offset
+		params[ENABLE_PARAM].config(0.f, 1.f, 1.f, "Enable");
+		params[LOW_TIME_PARAM].config<LowTimeParamQuantity>(0.f, 1.f, 0.4f, "Low Time", "s", 2.f, 0.5f, 0.f);
+		params[MID_TIME_PARAM].config<MidTimeParamQuantity>(0.f, 1.f, 0.4f, "Mid Time", "s", 2.f, 0.5f, 0.f);
+		params[DAMPING_PARAM].config<DampingParamQuantity>(0.f, 1.f, 0.5f, "Damping", "kHz", 10.f, 1.5f, 0.f);
+		params[DELAY_PARAM].config(0.f, 1.f, 0.25f, "Delay", "ms", 0.f, 250.f, 0.f);
+		params[CROSSOVER_PARAM].config<CrossoverParamQuantity>(0.f, 1.f, 0.5f, "Crossover", "Hz", 10.f, 50.f, 0.f);
+		params[MOD_RATE_PARAM].config<ModRateParamQuantity>(0.f, 1.f, 0.5f, "Mod Rate", "Hz", 10.f, 5.f, 0.f);
+		params[MOD_AMOUNT_PARAM].config(0.f, 1.f, 0.25f, "Mod Amount", "%", 0.f, 100.f, 0.f);
+		params[MIX_PARAM].config(0.f, 1.f, 0.25f, "Mix", "%", 0.f, 100.f, 0.f);
+
 		properties = new data_t();
 		reverb = new reverb_t(properties);
 		in_samples = new circular_buffer_t();
@@ -67,48 +115,48 @@ struct XFXReverbModule : Module {
 		delete resampler;
 	}
 	
-	void step() override;
+	void process(const ProcessArgs &args) override;
 };
 
 
-void XFXReverbModule::step() {
-	int system_sample_rate = engineGetSampleRate();
+void XFXReverbModule::process(const ProcessArgs &args) {
+	int system_sample_rate = args.sampleRate;
 
-	properties->fx_reverb_enable = params[ENABLE_PARAM].value > 0;
+	properties->fx_reverb_enable = params[ENABLE_PARAM].getValue() > 0;
 
-	properties->fx_reverb_low_time_with_mod = params[LOW_TIME_PARAM].value;
-	properties->fx_reverb_low_time_with_mod += 0.1*inputs[LOW_TIME_INPUT].value;
+	properties->fx_reverb_low_time_with_mod = params[LOW_TIME_PARAM].getValue();
+	properties->fx_reverb_low_time_with_mod += 0.1*inputs[LOW_TIME_INPUT].getVoltage();
 	properties->fx_reverb_low_time_with_mod = clamp(properties->fx_reverb_low_time_with_mod, 0.0, 1.0);
 
-	properties->fx_reverb_mid_time_with_mod = params[MID_TIME_PARAM].value;
-	properties->fx_reverb_mid_time_with_mod += 0.1*inputs[MID_TIME_INPUT].value;
+	properties->fx_reverb_mid_time_with_mod = params[MID_TIME_PARAM].getValue();
+	properties->fx_reverb_mid_time_with_mod += 0.1*inputs[MID_TIME_INPUT].getVoltage();
 	properties->fx_reverb_mid_time_with_mod = clamp(properties->fx_reverb_mid_time_with_mod, 0.0, 1.0);
 
-	properties->fx_reverb_crossover_with_mod = params[CROSSOVER_PARAM].value;
+	properties->fx_reverb_crossover_with_mod = params[CROSSOVER_PARAM].getValue();
 	properties->fx_reverb_crossover_with_mod = clamp(properties->fx_reverb_crossover_with_mod, 0.0, 1.0);
 
-	properties->fx_reverb_damping_with_mod = params[DAMPING_PARAM].value;
-	properties->fx_reverb_damping_with_mod += 0.1*inputs[DAMPING_INPUT].value;
+	properties->fx_reverb_damping_with_mod = params[DAMPING_PARAM].getValue();
+	properties->fx_reverb_damping_with_mod += 0.1*inputs[DAMPING_INPUT].getVoltage();
 	properties->fx_reverb_damping_with_mod = clamp(properties->fx_reverb_damping_with_mod, 0.0, 1.0);
 
-	properties->fx_reverb_delay_with_mod = params[DELAY_PARAM].value;
-	properties->fx_reverb_delay_with_mod += 0.1*inputs[DELAY_INPUT].value;
+	properties->fx_reverb_delay_with_mod = params[DELAY_PARAM].getValue();
+	properties->fx_reverb_delay_with_mod += 0.1*inputs[DELAY_INPUT].getVoltage();
 	properties->fx_reverb_delay_with_mod = clamp(properties->fx_reverb_delay_with_mod, 0.0, 1.0);
 
-	properties->fx_reverb_mod_amt_with_mod = params[MOD_AMOUNT_PARAM].value;
+	properties->fx_reverb_mod_amt_with_mod = params[MOD_AMOUNT_PARAM].getValue();
 	properties->fx_reverb_mod_amt_with_mod = clamp(properties->fx_reverb_mod_amt_with_mod, 0.0, 1.0);
 
-	properties->fx_reverb_mod_rate_with_mod = params[MOD_RATE_PARAM].value;
+	properties->fx_reverb_mod_rate_with_mod = params[MOD_RATE_PARAM].getValue();
 	properties->fx_reverb_mod_rate_with_mod = clamp(properties->fx_reverb_mod_rate_with_mod, 0.0, 1.0);
 
-	properties->fx_reverb_mix_with_mod = params[MIX_PARAM].value;
-	properties->fx_reverb_mix_with_mod += 0.1*inputs[MIX_INPUT].value;
+	properties->fx_reverb_mix_with_mod = params[MIX_PARAM].getValue();
+	properties->fx_reverb_mix_with_mod += 0.1*inputs[MIX_INPUT].getVoltage();
 	properties->fx_reverb_mix_with_mod = clamp(properties->fx_reverb_mix_with_mod, 0.0, 1.0);
 
 	double rho = (double)system_sample_rate/INTERNAL_SAMPLE_RATE;
 	float4x32 input_vec = zeros;
-	input_vec[0] = inputs[IN1_INPUT].value;
-	input_vec[1] = inputs[IN2_INPUT].value;
+	input_vec[0] = inputs[IN1_INPUT].getVoltage();
+	input_vec[1] = inputs[IN2_INPUT].getVoltage();
 	in_samples->pushSample(input_vec);
 	resampler->ccrma(in_samples, internal_samples, 1.0/rho, true);
 	while (out_samples->offset() < 1) {
@@ -123,8 +171,8 @@ void XFXReverbModule::step() {
         }
 	}
 	float4x32 sample = out_samples->popSample();
-	outputs[OUT1_OUTPUT].value = sample[0];
-	outputs[OUT2_OUTPUT].value = sample[1];
+	outputs[OUT1_OUTPUT].setVoltage(sample[0]);
+	outputs[OUT2_OUTPUT].setVoltage(sample[1]);
 }
 
 struct XFXReverbLargeKnob : SVGKnob {
@@ -132,7 +180,7 @@ struct XFXReverbLargeKnob : SVGKnob {
         box.size = Vec(54, 54);
         minAngle = -0.75*M_PI;
         maxAngle = 0.75*M_PI;
-        setSVG(SVG::load(assetPlugin(plugin, "res/XFXReverbLargeKnob.svg")));
+        setSvg(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXReverbLargeKnob.svg")));
     }
 };
 
@@ -141,7 +189,7 @@ struct XFXReverbMediumKnob : SVGKnob {
         box.size = Vec(42, 42);
         minAngle = -0.75*M_PI;
         maxAngle = 0.75*M_PI;
-        setSVG(SVG::load(assetPlugin(plugin, "res/XFXReverbMediumKnob.svg")));
+        setSvg(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXReverbMediumKnob.svg")));
     }
 };
 
@@ -150,68 +198,60 @@ struct XFXReverbSmallKnob : SVGKnob {
         box.size = Vec(36, 36);
         minAngle = -0.75*M_PI;
         maxAngle = 0.75*M_PI;
-        setSVG(SVG::load(assetPlugin(plugin, "res/XFXReverbSmallKnob.svg")));
+        setSvg(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXReverbSmallKnob.svg")));
     }
 };
 
 struct XFXReverbPort : SVGPort {
 	XFXReverbPort() {
-		background->svg = SVG::load(assetPlugin(plugin, "res/XFXReverbPort.svg"));
-		background->wrap();
-		box.size = background->box.size;
+		setSvg(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXReverbPort.svg")));
 	}
 };
 
-struct XFXReverbSwitch : SVGSwitch, ToggleSwitch {
+struct XFXReverbSwitch : SVGSwitch {
 	XFXReverbSwitch() {
-		addFrame(SVG::load(assetPlugin(plugin, "res/XFXReverbSwitch0.svg")));
-		addFrame(SVG::load(assetPlugin(plugin, "res/XFXReverbSwitch1.svg")));
+		addFrame(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXReverbSwitch0.svg")));
+		addFrame(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXReverbSwitch1.svg")));
 	}
 };
 
 struct XFXReverbModuleWidget : ModuleWidget {
-	XFXReverbModuleWidget(XFXReverbModule *module) : ModuleWidget(module) {
-		box.size = Vec(14*RACK_GRID_WIDTH, RACK_GRID_HEIGHT);
+	XFXReverbModuleWidget(XFXReverbModule *module) {
+		setModule(module);
+		setPanel(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXReverbPanel.svg")));
 
-		{
-			SVGPanel *panel = new SVGPanel();
-			panel->box.size = box.size;
-			panel->setBackground(SVG::load(assetPlugin(plugin, "res/XFXReverbPanel.svg")));
-			addChild(panel);
-		}
+		addChild(createWidget<ScrewSilver>(Vec(RACK_GRID_WIDTH, 0)));
+		addChild(createWidget<ScrewSilver>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, 0)));
+		addChild(createWidget<ScrewSilver>(Vec(RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+		addChild(createWidget<ScrewSilver>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
 
-		addChild(Widget::create<ScrewSilver>(Vec(RACK_GRID_WIDTH, 0)));
-		addChild(Widget::create<ScrewSilver>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, 0)));
-		addChild(Widget::create<ScrewSilver>(Vec(RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
-		addChild(Widget::create<ScrewSilver>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+		addParam(createParam<XFXReverbSwitch>(Vec(170.8 - 13.34/2, 48), module, XFXReverbModule::ENABLE_PARAM));
 
-		addParam(ParamWidget::create<XFXReverbSwitch>(Vec(170.8 - 13.34/2, 48), module, XFXReverbModule::ENABLE_PARAM, 0.0, 1.0, 1.0));
+		addParam(createParam<XFXReverbMediumKnob>(Vec(60.0 - 39.74/2, 88.4 - 39.74/2), module, XFXReverbModule::MID_TIME_PARAM));
+		addParam(createParam<XFXReverbMediumKnob>(Vec(60.0 - 39.74/2, 141.8 - 39.74/2), module, XFXReverbModule::LOW_TIME_PARAM));
 
-		addParam(ParamWidget::create<XFXReverbMediumKnob>(Vec(60.0 - 39.74/2, 88.4 - 39.74/2), module, XFXReverbModule::MID_TIME_PARAM, 0.0, 1.0, 0.4));
-		addParam(ParamWidget::create<XFXReverbMediumKnob>(Vec(60.0 - 39.74/2, 141.8 - 39.74/2), module, XFXReverbModule::LOW_TIME_PARAM, 0.0, 1.0, 0.4));
+		addParam(createParam<XFXReverbSmallKnob>(Vec(60.0 - 33.44/2, 198.5 - 33.44/2), module, XFXReverbModule::DAMPING_PARAM));
+		addParam(createParam<XFXReverbSmallKnob>(Vec(60.0 - 33.44/2, 265.7 - 33.44/2), module, XFXReverbModule::DELAY_PARAM));
 
-		addParam(ParamWidget::create<XFXReverbSmallKnob>(Vec(60.0 - 33.44/2, 198.5 - 33.44/2), module, XFXReverbModule::DAMPING_PARAM, 0.0, 1.0, 0.5));
-		addParam(ParamWidget::create<XFXReverbSmallKnob>(Vec(60.0 - 33.44/2, 265.7 - 33.44/2), module, XFXReverbModule::DELAY_PARAM, 0.0, 1.0, 0.25));
+		addParam(createParam<XFXReverbMediumKnob>(Vec(172.1 - 39.74/2, 113.6 - 39.74/2), module, XFXReverbModule::CROSSOVER_PARAM));
+		addParam(createParam<XFXReverbSmallKnob>(Vec(172.1 - 33.44/2, 198.5 - 33.44/2), module, XFXReverbModule::MOD_RATE_PARAM));
+		addParam(createParam<XFXReverbSmallKnob>(Vec(172.1 - 33.44/2, 265.7 - 33.44/2), module, XFXReverbModule::MOD_AMOUNT_PARAM));
 
-		addParam(ParamWidget::create<XFXReverbMediumKnob>(Vec(172.1 - 39.74/2, 113.6 - 39.74/2), module, XFXReverbModule::CROSSOVER_PARAM, 0.0, 1.0, 0.5));
-		addParam(ParamWidget::create<XFXReverbSmallKnob>(Vec(172.1 - 33.44/2, 198.5 - 33.44/2), module, XFXReverbModule::MOD_RATE_PARAM, 0.0, 1.0, 0.5));
-		addParam(ParamWidget::create<XFXReverbSmallKnob>(Vec(172.1 - 33.44/2, 265.7 - 33.44/2), module, XFXReverbModule::MOD_AMOUNT_PARAM, 0.0, 1.0, 0.25));
+		addParam(createParam<XFXReverbLargeKnob>(Vec(115.0 - 50.14/2, 224.6 - 50.14/2), module, XFXReverbModule::MIX_PARAM));
 
-		addParam(ParamWidget::create<XFXReverbLargeKnob>(Vec(115.0 - 50.14/2, 224.6 - 50.14/2), module, XFXReverbModule::MIX_PARAM, 0.0, 1.0, 0.25));
+		addInput(createInput<XFXReverbPort>(Vec(24.8 - 11.635, 88.4 - 10.08), module, XFXReverbModule::MID_TIME_INPUT));
+		addInput(createInput<XFXReverbPort>(Vec(24.8 - 11.635, 141.8 - 10.08), module, XFXReverbModule::LOW_TIME_INPUT));
+		addInput(createInput<XFXReverbPort>(Vec(24.8 - 11.635, 198.5 - 10.08), module, XFXReverbModule::DAMPING_INPUT));
+		addInput(createInput<XFXReverbPort>(Vec(24.8 - 11.635, 265.7 - 10.08), module, XFXReverbModule::DELAY_INPUT));
 
-		addInput(Port::create<XFXReverbPort>(Vec(24.8 - 11.635, 88.4 - 10.08),Port::INPUT,  module, XFXReverbModule::MID_TIME_INPUT));
-		addInput(Port::create<XFXReverbPort>(Vec(24.8 - 11.635, 141.8 - 10.08), Port::INPUT, module, XFXReverbModule::LOW_TIME_INPUT));
-		addInput(Port::create<XFXReverbPort>(Vec(24.8 - 11.635, 198.5 - 10.08), Port::INPUT, module, XFXReverbModule::DAMPING_INPUT));
-		addInput(Port::create<XFXReverbPort>(Vec(24.8 - 11.635, 265.7 - 10.08), Port::INPUT, module, XFXReverbModule::DELAY_INPUT));
+		addInput(createInput<XFXReverbPort>(Vec(115.0 - 11.635, 268.3 - 10.08), module, XFXReverbModule::MIX_INPUT));
 
-		addInput(Port::create<XFXReverbPort>(Vec(115.0 - 11.635, 268.3 - 10.08), Port::INPUT, module, XFXReverbModule::MIX_INPUT));
+		addInput(createInput<XFXReverbPort>(Vec(33.5 - 11.635, 320.6 - 10.08), module, XFXReverbModule::IN1_INPUT));
+		addInput(createInput<XFXReverbPort>(Vec(61.5 - 11.635, 320.6 - 10.08), module, XFXReverbModule::IN2_INPUT));
 
-		addInput(Port::create<XFXReverbPort>(Vec(33.5 - 11.635, 320.6 - 10.08), Port::INPUT, module, XFXReverbModule::IN1_INPUT));
-		addInput(Port::create<XFXReverbPort>(Vec(61.5 - 11.635, 320.6 - 10.08), Port::INPUT, module, XFXReverbModule::IN2_INPUT));
-
-		addOutput(Port::create<XFXReverbPort>(Vec(145.5 - 11.635, 320.6 - 10.08), Port::OUTPUT, module, XFXReverbModule::OUT1_OUTPUT));
-		addOutput(Port::create<XFXReverbPort>(Vec(173.8 - 11.635, 320.6 - 10.08), Port::OUTPUT, module, XFXReverbModule::OUT2_OUTPUT));
+		addOutput(createOutput<XFXReverbPort>(Vec(145.5 - 11.635, 320.6 - 10.08), module, XFXReverbModule::OUT1_OUTPUT));
+		addOutput(createOutput<XFXReverbPort>(Vec(173.8 - 11.635, 320.6 - 10.08), module, XFXReverbModule::OUT2_OUTPUT));
 	}
 };
 
-Model *modelXFXReverbModule = Model::create<XFXReverbModule, XFXReverbModuleWidget>("Blamsoft", "Blamsoft-XFXReverb", "XFX Reverb", EFFECT_TAG, REVERB_TAG);
+Model *modelXFXReverbModule = createModel<XFXReverbModule, XFXReverbModuleWidget>("Blamsoft-XFXReverb");
