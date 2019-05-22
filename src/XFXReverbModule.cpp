@@ -9,7 +9,7 @@
 
 struct EnableParamQuantity : ParamQuantity {
 	std::string getDisplayValueString() override {
-		if (!module) return ui::Quantity::getDisplayValueString();
+		if (!module) return Quantity::getDisplayValueString();
 		float v = getDisplayValue();
 		if (v == 0.f) return string::f("Off");
 		if (v == 1.f) return string::f("On");
@@ -19,35 +19,35 @@ struct EnableParamQuantity : ParamQuantity {
 
 struct LowTimeParamQuantity : ParamQuantity {
 	float getDisplayValue() override {
-		if (!module) return ui::Quantity::getDisplayValue();
+		if (!module) return Quantity::getDisplayValue();
 		return 0.5f*powf(2, 6*getSmoothValue());
 	}
 };
 
 struct MidTimeParamQuantity : ParamQuantity {
 	float getDisplayValue() override {
-		if (!module) return ui::Quantity::getDisplayValue();
+		if (!module) return Quantity::getDisplayValue();
 		return 0.5f*powf(2, 6*getSmoothValue());
 	}
 };
 
 struct CrossoverParamQuantity : ParamQuantity {
 	float getDisplayValue() override {
-		if (!module) return ui::Quantity::getDisplayValue();
+		if (!module) return Quantity::getDisplayValue();
 		return 50.f*powf(10, 0 + 1.301029995663981f*getSmoothValue());
 	}
 };
 
 struct DampingParamQuantity : ParamQuantity {
 	float getDisplayValue() override {
-		if (!module) return ui::Quantity::getDisplayValue();
+		if (!module) return Quantity::getDisplayValue();
 		return 1.5f*powf(10, 0 + 1.166331421766525f*getSmoothValue());
 	}
 };
 
 struct ModRateParamQuantity : ParamQuantity {
 	float getDisplayValue() override {
-		if (!module) return ui::Quantity::getDisplayValue();
+		if (!module) return Quantity::getDisplayValue();
 		return 5.f*powf(10, -1 + 1.602059991327963f*getSmoothValue());
 	}
 };
@@ -96,15 +96,15 @@ struct XFXReverbModule : Module {
 		config(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS);
 
 		// min, max, default, name, units, base, mult, offset
-		params[ENABLE_PARAM].config<EnableParamQuantity>(0.f, 1.f, 1.f, "Enable");
-		params[LOW_TIME_PARAM].config<LowTimeParamQuantity>(0.f, 1.f, 0.4f, "Low Time", "s", 2.f, 0.5f, 0.f);
-		params[MID_TIME_PARAM].config<MidTimeParamQuantity>(0.f, 1.f, 0.4f, "Mid Time", "s", 2.f, 0.5f, 0.f);
-		params[DAMPING_PARAM].config<DampingParamQuantity>(0.f, 1.f, 0.5f, "Damping", "kHz", 10.f, 1.5f, 0.f);
-		params[DELAY_PARAM].config(0.f, 1.f, 0.25f, "Delay", "ms", 0.f, 250.f, 0.f);
-		params[CROSSOVER_PARAM].config<CrossoverParamQuantity>(0.f, 1.f, 0.5f, "Crossover", "Hz", 10.f, 50.f, 0.f);
-		params[MOD_RATE_PARAM].config<ModRateParamQuantity>(0.f, 1.f, 0.5f, "Mod Rate", "Hz", 10.f, 5.f, 0.f);
-		params[MOD_AMOUNT_PARAM].config(0.f, 1.f, 0.25f, "Mod Amount", "%", 0.f, 100.f, 0.f);
-		params[MIX_PARAM].config(0.f, 1.f, 0.25f, "Mix", "%", 0.f, 100.f, 0.f);
+		configParam<EnableParamQuantity>(ENABLE_PARAM, 0.f, 1.f, 1.f, "Enable");
+		configParam<LowTimeParamQuantity>(LOW_TIME_PARAM, 0.f, 1.f, 0.4f, "Low Time", "s", 2.f, 0.5f, 0.f);
+		configParam<MidTimeParamQuantity>(MID_TIME_PARAM, 0.f, 1.f, 0.4f, "Mid Time", "s", 2.f, 0.5f, 0.f);
+		configParam<DampingParamQuantity>(DAMPING_PARAM, 0.f, 1.f, 0.5f, "Damping", "kHz", 10.f, 1.5f, 0.f);
+		configParam(DELAY_PARAM, 0.f, 1.f, 0.25f, "Delay", "ms", 0.f, 250.f, 0.f);
+		configParam<CrossoverParamQuantity>(CROSSOVER_PARAM, 0.f, 1.f, 0.5f, "Crossover", "Hz", 10.f, 50.f, 0.f);
+		configParam<ModRateParamQuantity>(MOD_RATE_PARAM, 0.f, 1.f, 0.5f, "Mod Rate", "Hz", 10.f, 5.f, 0.f);
+		configParam(MOD_AMOUNT_PARAM, 0.f, 1.f, 0.25f, "Mod Amount", "%", 0.f, 100.f, 0.f);
+		configParam(MIX_PARAM, 0.f, 1.f, 0.25f, "Mix", "%", 0.f, 100.f, 0.f);
 
 		properties = new data_t();
 		reverb = new reverb_t(properties);
@@ -185,7 +185,7 @@ void XFXReverbModule::process(const ProcessArgs &args) {
 	outputs[OUT2_OUTPUT].setVoltage(sample[1]);
 }
 
-struct XFXReverbLargeKnob : SVGKnob {
+struct XFXReverbLargeKnob : SvgKnob {
     XFXReverbLargeKnob() {
         box.size = Vec(54, 54);
         minAngle = -0.75*M_PI;
@@ -194,7 +194,7 @@ struct XFXReverbLargeKnob : SVGKnob {
     }
 };
 
-struct XFXReverbMediumKnob : SVGKnob {
+struct XFXReverbMediumKnob : SvgKnob {
     XFXReverbMediumKnob() {
         box.size = Vec(42, 42);
         minAngle = -0.75*M_PI;
@@ -203,7 +203,7 @@ struct XFXReverbMediumKnob : SVGKnob {
     }
 };
 
-struct XFXReverbSmallKnob : SVGKnob {
+struct XFXReverbSmallKnob : SvgKnob {
     XFXReverbSmallKnob() {
         box.size = Vec(36, 36);
         minAngle = -0.75*M_PI;
@@ -212,13 +212,13 @@ struct XFXReverbSmallKnob : SVGKnob {
     }
 };
 
-struct XFXReverbPort : SVGPort {
+struct XFXReverbPort : SvgPort {
 	XFXReverbPort() {
 		setSvg(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXReverbPort.svg")));
 	}
 };
 
-struct XFXReverbSwitch : SVGSwitch {
+struct XFXReverbSwitch : SvgSwitch {
 	XFXReverbSwitch() {
 		addFrame(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXReverbSwitch0.svg")));
 		addFrame(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXReverbSwitch1.svg")));
