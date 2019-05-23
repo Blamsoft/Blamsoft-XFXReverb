@@ -13,6 +13,7 @@
 	"modules": [
 		{
 			"slug": "Blamsoft-XFXReverb",
+			"description": "Reverb",
 			"name": "XFX Reverb",
 			"tags": ["Effect", "Reverb"]
 		}
