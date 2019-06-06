@@ -97,12 +97,12 @@ struct XFXReverbModule : Module {
 
 		// min, max, default, name, units, base, mult, offset
 		configParam<EnableParamQuantity>(ENABLE_PARAM, 0.f, 1.f, 1.f, "Enable");
-		configParam<LowTimeParamQuantity>(LOW_TIME_PARAM, 0.f, 1.f, 0.4f, "Low Time", "s", 2.f, 0.5f, 0.f);
-		configParam<MidTimeParamQuantity>(MID_TIME_PARAM, 0.f, 1.f, 0.4f, "Mid Time", "s", 2.f, 0.5f, 0.f);
-		configParam<DampingParamQuantity>(DAMPING_PARAM, 0.f, 1.f, 0.5f, "Damping", "kHz", 10.f, 1.5f, 0.f);
-		configParam(DELAY_PARAM, 0.f, 1.f, 0.25f, "Delay", "ms", 0.f, 250.f, 0.f);
-		configParam<CrossoverParamQuantity>(CROSSOVER_PARAM, 0.f, 1.f, 0.5f, "Crossover", "Hz", 10.f, 50.f, 0.f);
-		configParam<ModRateParamQuantity>(MOD_RATE_PARAM, 0.f, 1.f, 0.5f, "Mod Rate", "Hz", 10.f, 5.f, 0.f);
+		configParam<LowTimeParamQuantity>(LOW_TIME_PARAM, 0.f, 1.f, 0.4f, "Low Time", " s", 2.f, 0.5f, 0.f);
+		configParam<MidTimeParamQuantity>(MID_TIME_PARAM, 0.f, 1.f, 0.4f, "Mid Time", " s", 2.f, 0.5f, 0.f);
+		configParam<DampingParamQuantity>(DAMPING_PARAM, 0.f, 1.f, 0.5f, "Damping", " kHz", 10.f, 1.5f, 0.f);
+		configParam(DELAY_PARAM, 0.f, 1.f, 0.25f, "Delay", " ms", 0.f, 250.f, 0.f);
+		configParam<CrossoverParamQuantity>(CROSSOVER_PARAM, 0.f, 1.f, 0.5f, "Crossover", " Hz", 10.f, 50.f, 0.f);
+		configParam<ModRateParamQuantity>(MOD_RATE_PARAM, 0.f, 1.f, 0.5f, "Mod Rate", " Hz", 10.f, 5.f, 0.f);
 		configParam(MOD_AMOUNT_PARAM, 0.f, 1.f, 0.25f, "Mod Amount", "%", 0.f, 100.f, 0.f);
 		configParam(MIX_PARAM, 0.f, 1.f, 0.25f, "Mix", "%", 0.f, 100.f, 0.f);
 
