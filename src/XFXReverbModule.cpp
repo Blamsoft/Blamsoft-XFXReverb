@@ -22,12 +22,24 @@ struct LowTimeParamQuantity : ParamQuantity {
 		if (!module) return Quantity::getDisplayValue();
 		return 0.5f*powf(2, 6*getSmoothValue());
 	}
+
+	void setDisplayValue(float displayValue) override {
+		if (!module) return;
+		float v = (log10(displayValue/0.5f)/log10(2.f))/6.f;
+		setValue(v);
+	}
 };
 
 struct MidTimeParamQuantity : ParamQuantity {
 	float getDisplayValue() override {
 		if (!module) return Quantity::getDisplayValue();
 		return 0.5f*powf(2, 6*getSmoothValue());
+	}
+
+	void setDisplayValue(float displayValue) override {
+		if (!module) return;
+		float v = (log10(displayValue/0.5f)/log10(2.f))/6.f;
+		setValue(v);
 	}
 };
 
@@ -36,6 +48,12 @@ struct CrossoverParamQuantity : ParamQuantity {
 		if (!module) return Quantity::getDisplayValue();
 		return 50.f*powf(10, 0 + 1.301029995663981f*getSmoothValue());
 	}
+
+	void setDisplayValue(float displayValue) override {
+		if (!module) return;
+		float v = (log10(displayValue/50.f) - 0)/1.301029995663981f;
+		setValue(v);
+	}
 };
 
 struct DampingParamQuantity : ParamQuantity {
@@ -43,12 +61,24 @@ struct DampingParamQuantity : ParamQuantity {
 		if (!module) return Quantity::getDisplayValue();
 		return 1.5f*powf(10, 0 + 1.166331421766525f*getSmoothValue());
 	}
+
+	void setDisplayValue(float displayValue) override {
+		if (!module) return;
+		float v = (log10(displayValue/1.5f) - 0)/1.166331421766525f;
+		setValue(v);
+	}
 };
 
 struct ModRateParamQuantity : ParamQuantity {
 	float getDisplayValue() override {
 		if (!module) return Quantity::getDisplayValue();
 		return 5.f*powf(10, -1 + 1.602059991327963f*getSmoothValue());
+	}
+
+	void setDisplayValue(float displayValue) override {
+		if (!module) return;
+		float v = (log10(displayValue/5.f) - -1)/1.602059991327963f;
+		setValue(v);
 	}
 };
 
