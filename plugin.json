@@ -3,13 +3,13 @@
 	"slug": "Blamsoft-XFXReverb",
 	"name": "XFX Reverb",
 	"version": "2.0.2",
-	"license": "proprietary",
+	"license": "MIT",
 	"author": "Blamsoft",
 	"authorEmail": "info@blamsoft.com",
 	"authorUrl": "https://blamsoft.com",
 	"pluginUrl": "https://blamsoft.com/vcv-rack/xfx-reverb",
 	"manualUrl": "https://blamsoft.com/wp-content/uploads/2018/01/XFXReverbUserManual.pdf",
-	"sourceUrl": "",
+	"sourceUrl": "https://github.com/Blamsoft/Blamsoft-XFXReverb",
 	"donateUrl": "",
 	"modules": [
 		{
